@@ -348,7 +348,7 @@ function baseReset(){const q=v.getVideoPlaybackQuality?v.getVideoPlaybackQuality
 function adaptRate(){if(v.paused||ACC||!v.getVideoPlaybackQuality)return;const q=v.getVideoPlaybackQuality(),df=q.totalVideoFrames-AB.t;if(df<36)return;COV=(PROC-AB.p)/df;baseReset()}
 function qualityNotes(plain){const L=[],ok=plain?'OK: ':'✔ ',wn=plain?'Warning: ':'⚠ ';
  if(DT.length>20){const m=DT.slice().sort((a,b)=>a-b)[DT.length>>1],fps=1/m;L.push((fps<24?wn:ok)+'Frame rate ~ '+fps.toFixed(1)+' fps'+(fps<24?' (low: HRV and respiration are unreliable)':''))}
- if(!plain&&COV!=null&&COV<.85)L.push(wn+'Only '+Math.round(COV*100)+'% of frames are processed during live playback. Use "Analyze whole video" for reliable results.');
+ if(!plain&&COV!=null&&COV<.85)L.push(wn+'Only '+Math.round(COV*100)+'% of frames are processed during live playback. Use "Analyze full video" for reliable results.');
  if(fsize&&v.duration&&v.videoWidth){const bpp=fsize*8/(v.duration*v.videoWidth*v.videoHeight*30);if(bpp<.015)L.push(wn+'Low bit-rate video ('+(fsize*8/v.duration/1e6).toFixed(1)+' Mbit/s): heavy compression can erase the pulse')}
  if(W)L.push((W<400?wn:ok)+'Analysed resolution '+W+'x'+H);
  rois.forEach((r,i)=>{if(r.w<60)L.push(wn+'Person '+(i+1)+': face only '+r.w+' px wide ('+(plain?'60+':'≥60')+' px recommended)');if(r.info&&r.info.light!=='good')L.push(wn+'Person '+(i+1)+' lighting: '+r.info.light)});return L}
@@ -409,7 +409,7 @@ async function analyzeAll(){
    if(k%15===0)msg('Analyzing every frame\u2026 '+Math.round(100*k/n)+'%')}
   rois.forEach(analyze);renderInfo();syncRefUI();
   msg(ACCSTOP?'Analysis stopped.':'Analysis complete in '+((performance.now()-w0)/1000).toFixed(0)+' s. You can download the PDF / CSV report now.')}
- finally{ACC=false;baseReset();$('acc').textContent='Analyze whole video (accurate)'}}
+ finally{ACC=false;baseReset();$('acc').textContent='Analyze Full Video'}}
 $('acc').onclick=analyzeAll;
 function label(r,i){const c=r.lost?'#888':COL[i%8],txt=r.lost?(i+1)+'  no skin':(i+1)+(r.bpm?'  '+Math.round(r.bpm)+' \u2665':'');
  vx.font='bold 13px Arial';const tw=vx.measureText(txt).width+12,bh=19;
