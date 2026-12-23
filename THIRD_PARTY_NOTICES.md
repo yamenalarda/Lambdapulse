@@ -1,21 +1,32 @@
-# Third-party notices
+# Third-party notices and license boundaries
 
-## License scope
+This file identifies third-party components included in LambdaPulse and explains which license applies to each component. It is intended to remove any ambiguity about the repository's root `LICENSE`.
 
-The repository's root `LICENSE` file contains the standard MIT License for the original LambdaPulse source code and project documentation authored for this project. It does not relicense or replace the separate terms of third-party libraries, models, datasets, or assets bundled with the project. Those components remain subject to their respective licenses and restrictions described below. In particular, the pico `facefinder` cascade is restricted and is not MIT-licensed.
+## Important: the repository is not entirely MIT-licensed
 
-This project embeds the following third-party components inside `index.html`
-so that it works fully offline, with no CDN or server.
+The root [`LICENSE`](LICENSE) grants MIT permissions only for original material authored for LambdaPulse. It does **not** relicense third-party code, models, datasets, or assets.
 
-## 1. jsPDF 2.5.1 (MIT)
+| Component | Where it is included | Applicable terms |
+|---|---|---|
+| Original LambdaPulse application code and project documentation | `index.html`, `css/app.css`, `js/app.js`, `README.md`, and `docs/`, excluding separately identified third-party portions | MIT, as scoped in the root `LICENSE` |
+| jsPDF 2.5.1 | Embedded in `index.html` inside the `jspdf-src` text/plain script block | MIT |
+| pico.js face-detection library | Embedded in `index.html` in its own script block | MIT |
+| pico `facefinder` detection cascade | Embedded in `index.html` as `CASCADE_B64` | Separate restricted terms; **not MIT** |
 
-Used to create the PDF report. https://github.com/parallax/jsPDF
+A user must comply with the applicable license for each component they use. The MIT license for the original application does not override the restrictions on the `facefinder` cascade.
 
-```
-Copyright
-(c) 2010-2021 James Hall, https://github.com/MrRio/jsPDF
-(c) 2015-2021 yWorks GmbH, https://www.yworks.com/
+## 1. jsPDF 2.5.1 — MIT
 
+- Project: https://github.com/parallax/jsPDF
+- Version included: 2.5.1
+- Purpose: generate downloadable PDF reports.
+- Copyright:
+  - Copyright (c) 2010–2021 James Hall
+  - Copyright (c) 2015–2021 yWorks GmbH
+
+The MIT license text supplied with jsPDF:
+
+```text
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
 "Software"), to deal in the Software without restriction, including
@@ -30,34 +41,52 @@ included in all copies or substantial portions of the Software.
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
 EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
 MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS
+BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
-## 2. pico.js (MIT)
+## 2. pico.js — MIT
 
-Used for automatic face detection. https://github.com/nenadmarkus/picojs
-Copyright (c) Nenad Markus. Released under the MIT license.
+- Project: https://github.com/nenadmarkus/picojs
+- Purpose: face-detection implementation used by the application.
+- Copyright: Copyright (c) Nenad Markus.
+- License: MIT. The upstream pico.js license applies to the library source itself.
 
-## 3. pico face-detection cascade ("facefinder") - RESTRICTED LICENSE
+The pico.js MIT license does **not** automatically apply to the separate `facefinder` cascade described below.
 
-The binary face-detection model embedded as `CASCADE_B64` in `index.html` comes from
-https://github.com/nenadmarkus/pico (`rnt/cascades/facefinder`) and is NOT MIT.
-Its terms (summarised from the upstream license header; read the original before reuse):
+## 3. pico `facefinder` cascade — restricted terms, not MIT
 
-1. It may not be sold, nor used in a commercial product or activity, without prior
-   permission from the copyright holder (nenad.markus@fer.hr).
+- Upstream project: https://github.com/nenadmarkus/pico
+- Upstream model path: `rnt/cascades/facefinder`
+- Included in this project as: `CASCADE_B64` in `index.html`
+- Copyright: Copyright (c) 2013, Nenad Markus. All rights reserved.
+- Status: **not MIT-licensed**.
+
+The upstream license header states the following conditions (summary; consult the upstream source for the authoritative wording):
+
+1. The cascade may not be sold or used in a commercial product or activity without prior permission from the copyright holder.
 2. It may not be used for military purposes.
-3. Any published work that uses it must reference the paper:
-   N. Markus, M. Frljak, I. S. Pandzic, J. Ahlberg and R. Forchheimer,
-   "Object Detection with Pixel Intensity Comparisons Organized in Decision Trees",
-   http://arxiv.org/abs/1305.4537
-4. The copyright notice and these conditions must be retained.
+3. Published work using the cascade must cite the paper: N. Markus, M. Frljak, I. S. Pandzic, J. Ahlberg and R. Forchheimer, “Object Detection with Pixel Intensity Comparisons Organized in Decision Trees”, http://arxiv.org/abs/1305.4537.
+4. The copyright notice and conditions must be retained.
 
-Copyright (c) 2013, Nenad Markus. All rights reserved. Provided "AS IS", without warranty.
+The cascade is included in the publicly hosted experimental demo. Public availability of the demo does not grant users permission to reuse the cascade in a commercial or military context.
 
-**If you want to use this project commercially**, either obtain permission from the
-copyright holder, or remove the `CASCADE_B64` constant and the pico code from `index.html`
-(manual face boxes and the browser's native `FaceDetector`, when present, keep working).
+### If you need commercial use
+
+Before commercial use or redistribution, choose one of these routes:
+
+- Obtain written permission from the copyright holder covering the intended use; or
+- Remove the `CASCADE_B64` model and the pico-based fallback detection path from the application. Manual face-region selection remains available. Native browser `FaceDetector` may work where supported, but browser support is not universal and must not be assumed.
+
+Do not assume that removing the cascade alone is enough: remove the code path that loads and invokes the restricted model as well.
+
+## 4. Datasets and user-provided videos
+
+LambdaPulse does not bundle a research dataset. Users are responsible for ensuring they have the rights and permissions required to use any video or reference data they load into the application.
+
+## 5. Questions about reuse
+
+When in doubt, treat each component according to its own upstream license and obtain qualified legal advice before commercial distribution. This document is a project-level notice, not legal advice.
