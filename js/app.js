@@ -18,7 +18,7 @@ function peaks(s,fs){const sd=std(s),p=[];let last=-1e9;for(let i=1;i<s.length-1
 
 /* ---------- تحميل الفيديو ---------- */
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;ACCSTOP=true;v.pause();if(videoObjectUrl){URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=null}v.removeAttribute('src');v.load();fname=f.name;fsize=f.size;autoOn=false;rois=[];sel=-1;lastT=-1;resetData(true);COV=null;AB={p:0,t:0};
- videoObjectUrl=URL.createObjectURL(f);v.loop=false;v.onloadedmetadata=()=>{const s=Math.min(1,640/v.videoWidth);W=Math.round(v.videoWidth*s);H=Math.round(v.videoHeight*s);vc.width=off.width=W;vc.height=off.height=H;v.currentTime=0;msg('Ready. Draw a box on each person (or press Auto-detect), then play the video.')};v.onerror=()=>msg('Could not load this video. Try another supported video file.')};
+ videoObjectUrl=URL.createObjectURL(f);v.loop=false;v.onloadedmetadata=()=>{const s=Math.min(1,640/v.videoWidth);W=Math.round(v.videoWidth*s);H=Math.round(v.videoHeight*s);vc.width=off.width=W;vc.height=off.height=H;v.currentTime=0;msg('Ready. Draw a box on each person (or press Auto-detect), then play the video.')};v.onerror=()=>msg('Could not load this video. Try another supported video file.');v.src=videoObjectUrl;v.load()};
 ['win','lo','hi','ill'].forEach(k=>$(k).oninput=e=>$(k+'v').textContent=e.target.value);
 $('del').onclick=()=>{if(sel>=0){rois.splice(sel,1);sel=-1;resizeT()}};
 $('clr').onclick=()=>{rois=[];sel=-1;autoOn=false;resizeT()};
@@ -283,9 +283,23 @@ function analyze(r){
  best=C[r.meth&&C[r.meth]?r.meth:'POS'];for(const k in C)if(C[k].sc>best.sc+2)best=C[k];r.meth=best.k;r.cons=(C[best.k].n+1)/KC.length;
  let sig=best.sg,E=best.e,used=0;
  const bs=[];
- for(let b=0;b<9;b++){const c=[0,1,2].map(k=>fix(resampB(r.t,r.bk,b*3+k,t0,fs,N),k)),sg=anc(bpf(M[best.k](c),fs,lo,hi),best.k),z=10**(snrAt(dft(sg,fs,lo,hi,.02),E.f)/10);bs.push({sg,q:z/(1+z)})}
- const mx=Math.max(...bs.map(b=>b.q)),comb=new Float32Array(N);r.bq=bs.map(b=>b.q);r.bqm=Math.max(...r.bq);
- for(const b of bs){if(b.q<.5*mx)continue;const w=r.dark?b.q:b.q*b.q,sd=std(b.sg)||1;for(let i=0;i<N;i++)comb[i]+=w*b.sg[i]/sd;used++}
+ for(let b=0;b<9;b++){
+  const c=[0,1,2].map(k=>fix(resampB(r.t,r.bk,b*3+k,t0,fs,N),k)),
+   sg=anc(bpf(M[best.k](c),fs,lo,hi),best.k),sp=dft(sg,fs,lo,hi,.02);
+  let pk=0;for(let j=1;j<sp.p.length;j++)if(sp.p[j]>sp.p[pk])pk=j;
+  const peakF=sp.fr[pk],targetSnr=snrAt(sp,E.f),
+   peakAgreement=Math.max(Math.exp(-.5*((peakF-E.f)/.08)**2),
+    Math.exp(-.5*((peakF-2*E.f)/.12)**2),
+    Math.exp(-.5*((2*peakF-E.f)/.08)**2)),
+   snrWeight=1/(1+10**(-targetSnr/10)),
+   q=Math.max(.025,Math.min(1,snrWeight*(.12+.88*peakAgreement)));
+  bs.push({sg,q});
+ }
+ /* Soft spatial weighting: retain every usable region with a bounded contribution.
+    Weight combines pulse-band SNR at the consensus frequency and spectral agreement,
+    including common half/double-frequency relationships. */
+ const comb=new Float32Array(N);r.bq=bs.map(b=>b.q);r.bqm=Math.max(...r.bq);
+ for(const b of bs){const w=r.dark?b.q:Math.sqrt(b.q),sd=std(b.sg)||1;for(let i=0;i<N;i++)comb[i]+=w*b.sg[i]/sd;used++}
  const ec=spectrum(comb,fs,lo,hi,r.bpm);if(ec.snr>=E.snr){sig=comb;E=ec}else used=1;
  const bpm=E.f*60,snr=E.snr,rsp=spectrum(REF[best.k],fs,lo,hi,null),rsg=REG[best.k]?spectrum(REG[best.k],fs,lo,hi,null):null,bad=(rsp.snr>5&&Math.abs(E.f-rsp.f)<.1)||(rsg&&rsg.snr>5&&Math.abs(E.f-rsg.f)<.1)||(flk.snr>6&&Math.abs(E.f-flk.f)<.08);
  const same=rois.filter(o=>o!==r&&o.efq&&Math.abs(o.efq-E.f)<.02).length;r.efq=E.f;   /* several different people cannot share one heart rate to within 1 BPM: that is lighting */
