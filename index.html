@@ -1,21 +1,22 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LambdaPulse | Video Pulse Lab – Heart Rate from Video</title>
-<meta name="description" content="Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV.">
+<title>LambdaPulse – Heart Rate from Video Calculator | Video Pulse Lab</title>
+<meta name="description" content="Free online heart rate from video tool. Estimate pulse (BPM) from a face in a video using rPPG, privately in your browser. أداة تجريبية لحساب نبض القلب من الفيديو.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="Yamen Kareem Arda">
+<meta name="keywords" content="heart rate from video, calculate heart rate from video, video pulse detector, pulse rate calculator, rPPG, remote photoplethysmography, estimate BPM from video, حساب نبض القلب من الفيديو, قياس دقات القلب من الفيديو">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://yamenalarda.github.io/Lambdapulse/">
 <link rel="alternate" hreflang="en" href="https://yamenalarda.github.io/Lambdapulse/"><link rel="alternate" hreflang="x-default" href="https://yamenalarda.github.io/Lambdapulse/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Video Pulse Lab">
-<meta property="og:title" content="LambdaPulse | Video Pulse Lab – Heart Rate from Video (rPPG) in Your Browser"><meta property="og:description" content="Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV.">
+<meta property="og:title" content="LambdaPulse – Heart Rate from Video Calculator (rPPG)"><meta property="og:description" content="Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV.">
 <meta property="og:url" content="https://yamenalarda.github.io/Lambdapulse/"><meta property="og:image" content="https://yamenalarda.github.io/Lambdapulse/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Video Pulse Lab: heart rate from video, coloured pulse waveforms on a dark oscilloscope-style screen">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Video Pulse Lab – Heart Rate from Video (rPPG) in Your Browser">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="LambdaPulse – Heart Rate from Video Calculator (rPPG)">
 <meta name="twitter:description" content="Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV."><meta name="twitter:image" content="https://yamenalarda.github.io/Lambdapulse/og-image.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LambdaPulse", "alternateName": "Video Pulse Lab", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "description": "Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV.", "url": "https://yamenalarda.github.io/Lambdapulse/", "image": "https://yamenalarda.github.io/Lambdapulse/og-image.png", "inLanguage": "en", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Yamen Kareem Arda"}, "datePublished": "2026-12-21", "featureList": ["Heart rate for several people from one video (remote photoplethysmography, rPPG)", "Automatic face detection and tracking, including zoom", "Lighting-flicker and compression warnings", "Signal quality index, timeline, optional HRV and respiration estimates", "Validation against a reference heart-rate file", "PDF report and CSV export", "Runs entirely in the browser; the video is never uploaded"]}</script>
 <style>
@@ -152,6 +153,11 @@ button:hover{background:#3a3a3a}
 <div id="foot"><span><span class="lam">λ</span> Made by Yamen Kareem Arda</span><span class="btns"><button id="csv">⬇ Download CSV</button><button id="rep">⬇ Download PDF report</button></span></div>
 <section id="about">
 <h2>What is Video Pulse Lab?</h2>
+<section lang="ar" dir="rtl" aria-label="حساب نبض القلب من الفيديو">
+<h2>حساب نبض القلب من الفيديو</h2>
+<p><strong>LambdaPulse</strong> أداة مجانية تعمل من المتصفح لتقدير معدل ضربات القلب (BPM) من فيديو عادي يظهر فيه الوجه. تستخدم تقنية التصوير الضوئي لحجم الدم عن بُعد (rPPG) لتحليل التغيرات اللونية الدقيقة في البشرة أثناء نبض القلب. اختر ملف فيديو، ثم حدّد الوجه أو استخدم الكشف التلقائي، وستحصل على قراءة تقديرية للنبض ومؤشرات جودة الإشارة.</p>
+<p>تتم معالجة الفيديو محلياً داخل المتصفح ولا يتم رفع ملف الفيديو إلى خادم المشروع. الأداة تجريبية وليست جهازاً طبياً، والنتائج ليست تشخيصاً أو بديلاً عن قياس طبي معتمد.</p>
+</section>
 <p><strong>Video Pulse Lab (&lambda;)</strong> is a free, open-source web app that estimates <strong>heart rate from an ordinary video</strong> of people's faces. It uses remote photoplethysmography (rPPG): every heartbeat changes skin colour by a tiny amount that a camera can record. Load a video, let the app find the faces, and it shows the heart rate of each person with a signal-quality index, a timeline, optional heart-rate-variability and respiration estimates, a PDF report and a CSV export.</p>
 <h3>Features</h3>
 <ul><li>Several people in one video, with automatic face detection (including tilted faces) and tracking that follows movement and zoom.</li>
