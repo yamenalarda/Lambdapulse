@@ -1,5 +1,9 @@
 # Third-party notices
 
+## License scope
+
+The repository's root `LICENSE` file contains the standard MIT License for the original LambdaPulse source code and project documentation authored for this project. It does not relicense or replace the separate terms of third-party libraries, models, datasets, or assets bundled with the project. Those components remain subject to their respective licenses and restrictions described below. In particular, the pico `facefinder` cascade is restricted and is not MIT-licensed.
+
 This project embeds the following third-party components inside `index.html`
 so that it works fully offline, with no CDN or server.
 
