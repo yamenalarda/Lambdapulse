@@ -1,23 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Video Pulse Lab – Heart Rate from Video (rPPG) in Your Browser</title>
+<title>LambdaPulse | Video Pulse Lab – Heart Rate from Video</title>
 <meta name="description" content="Free open-source tool that estimates heart rate for several people from an ordinary video using rPPG. Runs privately in your browser; exports PDF and CSV.">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="Yamen Kareem Arda">
 <meta name="theme-color" content="#000000">
-<link rel="canonical" href="https://YOUR-USERNAME.github.io/video-pulse-lab/">
-<link rel="alternate" hreflang="en" href="https://YOUR-USERNAME.github.io/video-pulse-lab/"><link rel="alternate" hreflang="x-default" href="https://YOUR-USERNAME.github.io/video-pulse-lab/">
+<link rel="canonical" href="https://yamenalarda.github.io/Lambdapulse/">
+<link rel="alternate" hreflang="en" href="https://yamenalarda.github.io/Lambdapulse/"><link rel="alternate" hreflang="x-default" href="https://yamenalarda.github.io/Lambdapulse/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Video Pulse Lab">
-<meta property="og:title" content="Video Pulse Lab – Heart Rate from Video (rPPG) in Your Browser"><meta property="og:description" content="Free open-source tool that estimates heart rate for several people from an ordinary video using rPPG. Runs privately in your browser; exports PDF and CSV.">
-<meta property="og:url" content="https://YOUR-USERNAME.github.io/video-pulse-lab/"><meta property="og:image" content="https://YOUR-USERNAME.github.io/video-pulse-lab/og-image.png">
+<meta property="og:title" content="LambdaPulse | Video Pulse Lab – Heart Rate from Video (rPPG) in Your Browser"><meta property="og:description" content="Free open-source tool that estimates heart rate for several people from an ordinary video using rPPG. Runs privately in your browser; exports PDF and CSV.">
+<meta property="og:url" content="https://yamenalarda.github.io/Lambdapulse/"><meta property="og:image" content="https://yamenalarda.github.io/Lambdapulse/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Video Pulse Lab: heart rate from video, coloured pulse waveforms on a dark oscilloscope-style screen">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Video Pulse Lab – Heart Rate from Video (rPPG) in Your Browser">
-<meta name="twitter:description" content="Free open-source tool that estimates heart rate for several people from an ordinary video using rPPG. Runs privately in your browser; exports PDF and CSV."><meta name="twitter:image" content="https://YOUR-USERNAME.github.io/video-pulse-lab/og-image.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Video Pulse Lab", "alternateName": "λ Video Pulse Lab", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "description": "Free open-source tool that estimates heart rate for several people from an ordinary video using rPPG. Runs privately in your browser; exports PDF and CSV.", "url": "https://YOUR-USERNAME.github.io/video-pulse-lab/", "image": "https://YOUR-USERNAME.github.io/video-pulse-lab/og-image.png", "inLanguage": "en", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Yamen Kareem Arda"}, "datePublished": "2026-12-21", "featureList": ["Heart rate for several people from one video (remote photoplethysmography, rPPG)", "Automatic face detection and tracking, including zoom", "Lighting-flicker and compression warnings", "Signal quality index, timeline, optional HRV and respiration estimates", "Validation against a reference heart-rate file", "PDF report and CSV export", "Runs entirely in the browser; the video is never uploaded"]}</script>
+<meta name="twitter:description" content="Free open-source tool that estimates heart rate for several people from an ordinary video using rPPG. Runs privately in your browser; exports PDF and CSV."><meta name="twitter:image" content="https://yamenalarda.github.io/Lambdapulse/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Video Pulse Lab", "alternateName": "λ Video Pulse Lab", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "description": "Free open-source tool that estimates heart rate for several people from an ordinary video using rPPG. Runs privately in your browser; exports PDF and CSV.", "url": "https://yamenalarda.github.io/Lambdapulse/", "image": "https://yamenalarda.github.io/Lambdapulse/og-image.png", "inLanguage": "en", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Yamen Kareem Arda"}, "datePublished": "2026-12-21", "featureList": ["Heart rate for several people from one video (remote photoplethysmography, rPPG)", "Automatic face detection and tracking, including zoom", "Lighting-flicker and compression warnings", "Signal quality index, timeline, optional HRV and respiration estimates", "Validation against a reference heart-rate file", "PDF report and CSV export", "Runs entirely in the browser; the video is never uploaded"]}</script>
 <style>
 :root{--bg:#000;--panel:#161616;--fg:#e0e0e0;--dim:#8a8a8a;--line:#3a3a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:dark}
@@ -175,7 +175,7 @@ button:hover{background:#3a3a3a}
 <details><summary>Which browsers work?</summary><p>Recent versions of Chrome, Edge, Firefox and Safari. Automatic face detection is built in and does not need special browser settings.</p></details>
 <h3>Accuracy and limits</h3>
 <p>The app has been tested on synthetic videos and a photograph, not on public rPPG datasets. Use the validation panel to measure it on your own data. Faces narrower than about 40 px are marked low reliability.</p>
-<p class="ab-foot">Made by Yamen Kareem Arda &middot; MIT licence &middot; <a href="https://github.com/YOUR-USERNAME/video-pulse-lab">Source code and issues on GitHub</a></p>
+<p class="ab-foot">Made by Yamen Kareem Arda &middot; MIT licence &middot; <a href="https://github.com/yamenalarda/Lambdapulse">Source code and issues on GitHub</a></p>
 <noscript><p>Video Pulse Lab needs JavaScript to analyse videos.</p></noscript>
 </section>
 <script type="text/plain" id="jspdf-src">/* jsPDF 2.5.1 - MIT - https://github.com/parallax/jsPDF */
