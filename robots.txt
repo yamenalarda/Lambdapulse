@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://YOUR-USERNAME.github.io/video-pulse-lab/sitemap.xml
+Sitemap: https://yamenalarda.github.io/Lambdapulse/sitemap.xml
