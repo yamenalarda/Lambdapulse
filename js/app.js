@@ -260,7 +260,7 @@ function analyze(r){
   glR=(GL.t.length>40&&GL.t[0]<t0+1&&GL.t[GL.t.length-1]>t1-1)?[GL.r,GL.g,GL.b].map(a=>resamp(GL.t,a,t0,fs,N)):null,
   localRefOK=!!(r.rq&&mean(resamp(r.t,r.rq,t0,fs,N))>.7),illumRef=glR||(localRefOK?ringR:null),
   ring=illumRef?illumRef.map(a=>ma(a,Math.round(fs*.3))):null,
-  flickerRef=illumRef,flickerSource=glR?'global background':localRefOK?'local non-skin reference':'unavailable (no clean background reference)'
+  flickerRef=illumRef,flickerSource=glR?'global background':localRefOK?'local non-skin reference':'unavailable (no clean background reference)';
  const flkD=flickerRef?dft(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,.01):null;let fkp=0;if(flkD)for(let i=1;i<flkD.p.length;i++)if(flkD.p[i]>flkD.p[fkp])fkp=i;const flk=flkD?{f:flkD.fr[fkp],snr:snrAt(flkD,flkD.fr[fkp])}:{f:0,snr:0};   /* lighting flicker = narrow-band peak in the background luminance */
  const auto=$('illauto').checked,rs0=flickerRef?spectrum(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,null):{snr:0,f:0},alp=auto?(rs0.snr>3?1:.6):+$('ill').value/100;
  if(auto){r.alp=alp;$('ill').value=Math.round(alp*100);$('illv').textContent=Math.round(alp*100);$('illnote').textContent=alp>.9?'(auto: flicker detected)':'(auto)'}
