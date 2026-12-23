@@ -3,7 +3,7 @@ const v=document.createElement('video');v.muted=false;v.volume=1;v.playsInline=t
 const vc=$('vc'),vx=vc.getContext('2d'),tc=$('tc'),tx=tc.getContext('2d'),hc=$('hc'),hx=hc.getContext('2d');
 const off=document.createElement('canvas'),ox=off.getContext('2d',{willReadFrequently:true});
 const COL=['#ff5050','#50ff50','#50c8ff','#ffd040','#ff60ff','#40ffd0','#ff9040','#a0a0ff'];
-let rois=[],sel=-1,lastT=-1,drag=null,W=640,H=360;
+let rois=[],sel=-1,lastT=-1,drag=null,W=640,H=360,videoObjectUrl=null;
 const msg=t=>$('msg').textContent=t;
 const mean=a=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i];return s/(a.length||1)};
 const std=a=>{const m=mean(a);let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-m)**2;return Math.sqrt(s/(a.length||1))};
@@ -17,8 +17,8 @@ function peaks(s,fs){const sd=std(s),p=[];let last=-1e9;for(let i=1;i<s.length-1
  return p.map(i=>{const a=s[i-1],b=s[i],c=s[i+1],d=a-2*b+c;return i+(d?.5*(a-c)/d:0)})}
 
 /* ---------- تحميل الفيديو ---------- */
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;fname=f.name;fsize=f.size;autoOn=false;v.src=URL.createObjectURL(f);v.loop=false;rois=[];sel=-1;lastT=-1;
- v.onloadedmetadata=()=>{const s=Math.min(1,640/v.videoWidth);W=Math.round(v.videoWidth*s);H=Math.round(v.videoHeight*s);vc.width=off.width=W;vc.height=off.height=H;v.currentTime=0;msg('Ready. Draw a box on each person (or press Auto-detect), then play the video.')}};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;ACCSTOP=true;v.pause();if(videoObjectUrl){URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=null}v.removeAttribute('src');v.load();fname=f.name;fsize=f.size;autoOn=false;rois=[];sel=-1;lastT=-1;resetData(true);COV=null;AB={p:0,t:0};
+ videoObjectUrl=URL.createObjectURL(f);v.loop=false;v.onloadedmetadata=()=>{const s=Math.min(1,640/v.videoWidth);W=Math.round(v.videoWidth*s);H=Math.round(v.videoHeight*s);vc.width=off.width=W;vc.height=off.height=H;v.currentTime=0;msg('Ready. Draw a box on each person (or press Auto-detect), then play the video.')};v.onerror=()=>msg('Could not load this video. Try another supported video file.')};
 ['win','lo','hi','ill'].forEach(k=>$(k).oninput=e=>$(k+'v').textContent=e.target.value);
 $('del').onclick=()=>{if(sel>=0){rois.splice(sel,1);sel=-1;resizeT()}};
 $('clr').onclick=()=>{rois=[];sel=-1;autoOn=false;resizeT()};
@@ -79,7 +79,7 @@ vc.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;const w=Math.abs(d.x2-
 
 /* ---------- Capture, optical-flow tracking, adaptive skin model ---------- */
 let prevPyr=null,fsize=0,fname='',PS=25,PROC=0,AB={p:0,t:0},ACC=false,ACCSTOP=false,COV=null;const GL={t:[],r:[],g:[],b:[]};const DT=[];
-function resetData(){GL.t=[];GL.r=[];GL.g=[];GL.b=[];rois.forEach(r=>{r.t=[];r.bk=[];r.r=[];r.g=[];r.b=[];r.m=[];r.rr=[];r.rg=[];r.rb=[]});prevPyr=null}
+function resetData(clearHistory=false){GL.t=[];GL.r=[];GL.g=[];GL.b=[];DT.length=0;PROC=0;rois.forEach(r=>{r.t=[];r.bk=[];r.r=[];r.g=[];r.b=[];r.m=[];r.rr=[];r.rg=[];r.rb=[];if(clearHistory){r.hist=[];r.bpm=null;r.info=null;r.sig=null;r.spec=null;r.pk=null;r.lock=0;r.init=false;r.mod=null;r.mod0=null;r.B=null;r.sm=null;r.lowSince=null;r.lost=false;r.badN=0;r.efq=null}});prevPyr=null;pbi=0}
 const PB=[null,null];let pbi=0;
 function pyr(d){const n=W*H;let B=PB[pbi];if(!B||B.W!==W||B.H!==H){const L=[{g:new Float32Array(n),w:W,h:H}];for(let k=1;k<3;k++){const w=L[k-1].w>>1,h=L[k-1].h>>1;L.push({g:new Float32Array(w*h),w,h})}B=PB[pbi]={W,H,L}}
  pbi^=1;const L=B.L,g0=L[0].g;for(let i=0,j=0;i<n;i++,j+=4)g0[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];
@@ -177,9 +177,10 @@ function gref(d,t){let sr=0,sg=0,sb=0,n=0;const bx=rois.map(r=>[r.x-r.w*.35,r.y-
  if(n>150){GL.t.push(t);GL.r.push(sr/n);GL.g.push(sg/n);GL.b.push(sb/n);if(GL.r.length>=7){const i=GL.r.length-4;hampelAt(GL.r,i);hampelAt(GL.g,i);hampelAt(GL.b,i)}}
  if(GL.t.length&&GL.t[0]<t-71){let c=0;while(c<GL.t.length&&GL.t[c]<t-70)c++;GL.t.splice(0,c);GL.r.splice(0,c);GL.g.splice(0,c);GL.b.splice(0,c)}}
 function grab(t){
+ if(!Number.isFinite(t)||t<0)return;
  if(lastT<0)prevPyr=null;
- if(t<lastT-.3)resetData();
- if(t===lastT)return;PROC++;const dt=lastT<0?1/30:Math.max(.005,t-lastT);lastT=t;if(dt<1){DT.push(dt);if(DT.length>90)DT.shift()}
+ if(t<lastT-.3){resetData(true);lastT=-1}
+ if(t<=lastT+1e-4)return;PROC++;const dt=lastT<0?1/30:Math.max(.005,t-lastT);lastT=t;if(dt<1){DT.push(dt);if(DT.length>90)DT.shift()}
  ox.drawImage(v,0,0,W,H);const d=ox.getImageData(0,0,W,H).data,P=pyr(d),trk=$('trk').checked;gref(d,t);
  for(const r of rois){let sp=0;
   if(trk&&prevPyr&&r.init){const u=lk(prevPyr,P,r);
@@ -392,21 +393,21 @@ $('csv').onclick=async()=>{if(!rois.some(r=>r.hist.length)){msg('No results yet.
  const rows=['person,time_s,bpm_tracked,bpm_window,snr_db,valid'+(REFHR?',bpm_reference':'')];
  rois.forEach((r,i)=>r.hist.forEach(h=>{const x=REFHR?refAt(h.t):null;rows.push([i+1,h.t.toFixed(2),(h.vb!=null?h.vb:h.raw).toFixed(2),h.raw.toFixed(2),h.snr.toFixed(2),h.still?1:0].join(',')+(REFHR?','+(x==null?'':x.toFixed(2)):''))}));
  const res=await saveFile('heart-rate-timeline.csv','text/csv',rows.join('\n')+'\n');msg(res==='saved'?'CSV saved.':res==='cancelled'?'Download cancelled.':'Could not save the CSV.')};
-function seekTo(t){return new Promise(res=>{let done=false;const h=()=>{if(done)return;done=true;v.removeEventListener('seeked',h);res()};v.addEventListener('seeked',h);v.currentTime=Math.min(Math.max(0,t),Math.max(0,v.duration-.001));setTimeout(h,5000)})}
-/* Accurate mode: steps through the video at exactly 30 samples/s by seeking, so the result does not depend on how fast the device is. */
+function seekTo(t){const target=Math.min(Math.max(0,t),Math.max(0,v.duration-.001));if(Math.abs(v.currentTime-target)<1e-4)return Promise.resolve(v.currentTime);return new Promise((resolve,reject)=>{let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);v.removeEventListener('seeked',h);v.removeEventListener('error',err);resolve(v.currentTime)},h=()=>finish(),err=()=>{if(done)return;done=true;clearTimeout(timer);v.removeEventListener('seeked',h);v.removeEventListener('error',err);reject(new Error('Video seek failed'))};const timer=setTimeout(finish,5000);v.addEventListener('seeked',h,{once:true});v.addEventListener('error',err,{once:true});try{v.currentTime=target}catch(e){err()}})}
+/* Full-video mode requests samples at up to 30 Hz. Each sample uses the decoded video's actual currentTime; this does not claim every source frame is decoded. */
 async function analyzeAll(){
  if(ACC){ACCSTOP=true;return}
  if(!v.videoWidth){msg('Load a video first.');return}
  if(!rois.length&&!autoOn){msg('Mark the faces first (Auto-detect faces or draw boxes), then analyze.');return}
  ACC=true;ACCSTOP=false;v.pause();$('acc').textContent='Stop analysis';
  try{
-  if(v.duration-v.currentTime<2){await seekTo(0);if(autoOn)await $('auto').onclick()}
-  const st=1/30,t0=v.currentTime,n=Math.floor((v.duration-t0)/st),w0=performance.now();
-  resetData();lastT=-1;rois.forEach(r=>{r.hist=[];r.bpm=null;r.info=null;r.lost=false;r.lowSince=null});
+  const st=1/30,t0=0,n=Math.floor(v.duration/st),w0=performance.now();
+  resetData(true);lastT=-1;rois.forEach(r=>{r.lost=false;r.lowSince=null});
+  await seekTo(0);
   for(let k=0;k<n&&!ACCSTOP;k++){await seekTo(t0+k*st);grab(v.currentTime);
    if(k%24===23){rois.forEach(analyze);renderInfo();$('qual').innerHTML=qualityNotes().join('<br>');syncRefUI()}
    if(k%21===20&&autoOn&&$('live').checked)await liveStep(true);
-   if(k%15===0)msg('Analyzing every frame\u2026 '+Math.round(100*k/n)+'%')}
+   if(k%15===0)msg('Sampling video\u2026 '+Math.round(100*k/n)+'%')}
   rois.forEach(analyze);renderInfo();syncRefUI();
   msg(ACCSTOP?'Analysis stopped.':'Analysis complete in '+((performance.now()-w0)/1000).toFixed(0)+' s. You can download the PDF / CSV report now.')}
  finally{ACC=false;baseReset();$('acc').textContent='Analyze Full Video'}}
@@ -465,7 +466,7 @@ $('bpmAuto').onchange=e=>{
 };
 $('illauto').onchange=e=>{$('ill').disabled=e.target.checked;if(!e.target.checked)$('illnote').textContent=''};
 v.onseeked=v.onloadeddata=()=>{if(v.videoWidth&&!ACC){try{ox.drawImage(v,0,0,W,H)}catch(e){}}};
-v.onseeking=()=>{if(ACC)return;resetData();lastT=-1;baseReset();COV=null};v.onplaying=baseReset;
+v.onseeking=()=>{if(ACC)return;resetData(true);lastT=-1;baseReset();COV=null;renderInfo();syncRefUI();$('qual').innerHTML=qualityNotes().join('<br>');msg('Position changed. Previous analysis results were cleared; play or analyze again from this point.')};v.onplaying=baseReset;
 v.onended=()=>msg('Video finished. You can download the PDF report now.');
 /* ---------- YouTube-style player: controls appear on hover, auto-hide while playing, same shortcuts ---------- */
 const IC={play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',replay:'M12 5V1L7 6l5 5V7c3.3 0 6 2.7 6 6s-2.7 6-6 6-6-2.7-6-6H4c0 4.4 3.6 8 8 8s8-3.6 8-8-3.6-8-8-8z',
