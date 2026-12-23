@@ -9,16 +9,16 @@
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://yamenalarda.github.io/Lambdapulse/">
 <link rel="alternate" hreflang="en" href="https://yamenalarda.github.io/Lambdapulse/"><link rel="alternate" hreflang="x-default" href="https://yamenalarda.github.io/Lambdapulse/">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml"><link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Video Pulse Lab">
 <meta property="og:title" content="LambdaPulse – Heart Rate from Video Calculator (rPPG)"><meta property="og:description" content="Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV.">
-<meta property="og:url" content="https://yamenalarda.github.io/Lambdapulse/"><meta property="og:image" content="https://yamenalarda.github.io/Lambdapulse/og-image.png">
+<meta property="og:url" content="https://yamenalarda.github.io/Lambdapulse/"><meta property="og:image" content="https://yamenalarda.github.io/Lambdapulse/assets/brand/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Video Pulse Lab: heart rate from video, coloured pulse waveforms on a dark oscilloscope-style screen">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="LambdaPulse – Heart Rate from Video Calculator (rPPG)">
-<meta name="twitter:description" content="Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV."><meta name="twitter:image" content="https://yamenalarda.github.io/Lambdapulse/og-image.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LambdaPulse", "alternateName": "Video Pulse Lab", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "description": "Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV.", "url": "https://yamenalarda.github.io/Lambdapulse/", "image": "https://yamenalarda.github.io/Lambdapulse/og-image.png", "inLanguage": "en", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Yamen Kareem Arda"}, "datePublished": "2026-12-21", "featureList": ["Heart rate for several people from one video (remote photoplethysmography, rPPG)", "Automatic face detection and tracking, including zoom", "Lighting-flicker and compression warnings", "Signal quality index, timeline, optional HRV and respiration estimates", "Validation against a reference heart-rate file", "PDF report and CSV export", "Runs entirely in the browser; the video is never uploaded"]}</script>
+<meta name="twitter:description" content="Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV."><meta name="twitter:image" content="https://yamenalarda.github.io/Lambdapulse/assets/brand/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "LambdaPulse", "alternateName": "Video Pulse Lab", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "description": "Browser-based experimental tool that estimates heart rate from ordinary video using rPPG. Video processing runs locally in your browser; exports PDF and CSV.", "url": "https://yamenalarda.github.io/Lambdapulse/", "image": "https://yamenalarda.github.io/Lambdapulse/assets/brand/og-image.png", "inLanguage": "en", "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Yamen Kareem Arda"}, "datePublished": "2026-12-21", "featureList": ["Heart rate for several people from one video (remote photoplethysmography, rPPG)", "Automatic face detection and tracking, including zoom", "Lighting-flicker and compression warnings", "Signal quality index, timeline, optional HRV and respiration estimates", "Validation against a reference heart-rate file", "PDF report and CSV export", "Runs entirely in the browser; the video is never uploaded"]}</script>
 <style>
 :root{--bg:#000;--panel:#161616;--fg:#e0e0e0;--dim:#8a8a8a;--line:#3a3a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:dark}
@@ -153,11 +153,6 @@ button:hover{background:#3a3a3a}
 <div id="foot"><span><span class="lam">λ</span> Made by Yamen Kareem Arda</span><span class="btns"><button id="csv">⬇ Download CSV</button><button id="rep">⬇ Download PDF report</button></span></div>
 <section id="about">
 <h2>What is Video Pulse Lab?</h2>
-<section lang="ar" dir="rtl" aria-label="حساب نبض القلب من الفيديو">
-<h2>حساب نبض القلب من الفيديو</h2>
-<p><strong>LambdaPulse</strong> أداة مجانية تعمل من المتصفح لتقدير معدل ضربات القلب (BPM) من فيديو عادي يظهر فيه الوجه. تستخدم تقنية التصوير الضوئي لحجم الدم عن بُعد (rPPG) لتحليل التغيرات اللونية الدقيقة في البشرة أثناء نبض القلب. اختر ملف فيديو، ثم حدّد الوجه أو استخدم الكشف التلقائي، وستحصل على قراءة تقديرية للنبض ومؤشرات جودة الإشارة.</p>
-<p>تتم معالجة الفيديو محلياً داخل المتصفح ولا يتم رفع ملف الفيديو إلى خادم المشروع. الأداة تجريبية وليست جهازاً طبياً، والنتائج ليست تشخيصاً أو بديلاً عن قياس طبي معتمد.</p>
-</section>
 <p><strong>Video Pulse Lab (&lambda;)</strong> is a free, open-source web app that estimates <strong>heart rate from an ordinary video</strong> of people's faces. It uses remote photoplethysmography (rPPG): every heartbeat changes skin colour by a tiny amount that a camera can record. Load a video, let the app find the faces, and it shows the heart rate of each person with a signal-quality index, a timeline, optional heart-rate-variability and respiration estimates, a PDF report and a CSV export.</p>
 <h3>Features</h3>
 <ul><li>Several people in one video, with automatic face detection (including tilted faces) and tracking that follows movement and zoom.</li>
@@ -166,11 +161,24 @@ button:hover{background:#3a3a3a}
 <li>YouTube-style player with sound, speed control and full screen.</li>
 <li>Validation tool: compare against a reference heart-rate file (UBFC-rPPG or CSV) to get MAE, RMSE, correlation and Bland&ndash;Altman limits.</li>
 <li>Exports a PDF report and a CSV timeline.</li></ul>
-<h3>How to use it</h3>
-<ol><li>Choose a video file (steady light, faces at least 60 px wide, 20 seconds or more).</li>
-<li>Click <em>Auto-detect faces</em>, or draw a box over each forehead and cheek.</li>
-<li>Press play, or use <em>Analyze whole video (accurate)</em> for reliable results on slow devices.</li>
-<li>Read the results and download the PDF or CSV.</li></ol>
+<h3>How to use LambdaPulse</h3>
+<ol>
+<li><strong>Prepare a suitable video.</strong> Use a clip with a clearly visible face, steady and even lighting, minimal head movement, and as little compression as possible. For a more useful estimate, aim for at least 20 seconds of footage and keep each face around 60 pixels wide or larger.</li>
+<li><strong>Load the video.</strong> Select the video file using the file picker in the app. The clip opens in the built-in player; live camera input is not supported.</li>
+<li><strong>Select the face regions.</strong> Click <em>Auto-detect faces</em> to let the app find faces. If a face is missed, or detection is unavailable, draw a region manually over visible facial skin such as the forehead or cheek. Add a separate region for each person you want to analyse.</li>
+<li><strong>Review tracking while playing.</strong> Press Play to inspect the clip. Keep <em>Keep updating faces while playing</em> enabled if you want the app to refresh face detection during playback. If tracking becomes unreliable, pause and adjust the region manually.</li>
+<li><strong>Run a full analysis when needed.</strong> Select <em>Analyze whole video (accurate)</em> to process the complete clip rather than relying only on the rolling playback estimate. Longer clips can take more time, especially on slower devices.</li>
+<li><strong>Interpret the results.</strong> Review the BPM estimate and signal-quality information for each selected person, along with the available pulse timeline and spectrum. Treat low-quality or unstable readings with caution.</li>
+<li><strong>Export your results.</strong> Use <em>Download CSV</em> for tabular timeline data or <em>Download PDF report</em> for a report you can save and share.</li>
+</ol>
+<p><strong>Optional validation:</strong> Open <em>Validate against a reference</em> and load a compatible reference file, such as a CSV containing <code>time,bpm</code> or a supported UBFC-rPPG <code>ground_truth.txt</code>. Select the person to compare and review the reported error and correlation metrics. Validation is only as reliable as the reference data and matching time range.</p>
+<h3>Tips for better results</h3>
+<ul>
+<li>Use diffuse, steady light; avoid flickering lamps, strong shadows, backlighting, and rapidly changing exposure.</li>
+<li>Keep the face unobstructed, reasonably still, and large in the frame.</li>
+<li>Avoid heavily compressed, low-resolution, or very short clips.</li>
+<li>Do not assume that a plausible BPM value is necessarily correct; check the signal-quality indicators and repeat the analysis with a better clip if needed.</li>
+</ul>
 <h3>Privacy</h3>
 <p>Everything runs inside your browser. Your video is never uploaded to any server.</p>
 <h3>Frequently asked questions</h3>

@@ -1,7 +1,7 @@
 # LambdaPulse — Video Pulse Lab
 
 <p align="center">
-  <img src="og-image.png" alt="LambdaPulse — Video Pulse Lab" width="100%">
+  <img src="assets/brand/og-image.png" alt="LambdaPulse — Video Pulse Lab" width="100%">
 </p>
 
 <p align="center">
