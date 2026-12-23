@@ -48,16 +48,6 @@ Video analysis runs in the browser. LambdaPulse does not upload the selected vid
 - HRV and respiration outputs are approximate and should not be treated as clinically validated measurements.
 - The included face detector may fail for some poses or conditions; manual region selection is available as a fallback.
 
-## License and reuse
-
-Copyright © 2026 **Yamen Kareem Arda (Yamen Arada)**.
-
-The original LambdaPulse code and project documentation are licensed under the **MIT License**. You may use, copy, modify, distribute, sublicense, and sell copies of those MIT-licensed parts, including in commercial projects, provided that the copyright and permission notices are retained. See [LICENSE](LICENSE).
-
-**Third-party components are not automatically covered by the project license.** In particular, the embedded pico `facefinder` cascade has separate restrictive terms and must not be used commercially or for military purposes without the required permission. Those terms continue to apply when using or redistributing that model. Review [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the upstream license before reusing it.
-
-The MIT License does not transfer ownership of the LambdaPulse name, logo, or branding, and does not grant trademark rights. Please retain clear attribution to the original author.
-
 ## Third-party components
 
 This project includes third-party software and a face-detection model. Their notices and separate licensing conditions are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
