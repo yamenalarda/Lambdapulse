@@ -167,8 +167,9 @@ function sample(r,d,t,sp){
   r.t.push(t);r.bk.push(mkbk(bs,sr,sg,sb,n));r.r.push(sr/n);r.g.push(sg/n);r.b.push(sb/n);r.m.push(sp);
   if(rn>=20){r.lr=rr/rn;r.lg=rg/rn;r.lb=rb/rn}
   r.rr.push(r.lr||sr/n);r.rg.push(r.lg||sg/n);r.rb.push(r.lb||sb/n);hfilter(r);
-  if(nst>30){const u1=a1/nst,u2=a2/nst,v1=Math.sqrt(Math.max(q1/nst-u1*u1,0)),v2=Math.sqrt(Math.max(q2/nst-u2*u2,0));
-   r.mod=[.98*m1+.02*u1,.98*m2+.02*u2,.98*s1+.02*Math.max(v1*1.15,3),.98*s2+.02*Math.max(v2*1.15,3)].map((x,i)=>{const M=r.mod0;return i<2?Math.min(Math.max(x,M[i]-2*M[i+2]),M[i]+2*M[i+2]):Math.min(x,2*M[i])})}}
+  const adaptSkin=nst>Math.max(30,.02*area)&&sf>12&&sp<.35&&(r.satf||0)<.04&&(!lm||Math.abs((r.lum||lm)-lm)<.3*lm);
+   if(adaptSkin){const u1=a1/nst,u2=a2/nst,v1=Math.sqrt(Math.max(q1/nst-u1*u1,0)),v2=Math.sqrt(Math.max(q2/nst-u2*u2,0));
+    r.mod=[.99*m1+.01*u1,.99*m2+.01*u2,.99*s1+.01*Math.max(v1*1.15,3),.99*s2+.01*Math.max(v2*1.15,3)].map((x,i)=>{const M=r.mod0;return i<2?Math.min(Math.max(x,M[i]-2*M[i+2]),M[i]+2*M[i+2]):Math.min(x,2*M[i])})}}
  {const lim=t-70;if(r.t.length&&r.t[0]<lim-1){let c=0;while(c<r.t.length&&r.t[c]<lim)c++;for(const a of[r.t,r.bk,r.r,r.g,r.b,r.m,r.rr,r.rg,r.rb])a.splice(0,c)}}
 }
 function gref(d,t){let sr=0,sg=0,sb=0,n=0;const bx=rois.map(r=>[r.x-r.w*.35,r.y-r.h*.35,r.x+r.w*1.35,r.y+r.h*1.35]);
@@ -257,10 +258,10 @@ function analyze(r){
  PS=r.lock>=3?14:28;const fs=30,N=Math.floor(dur*fs),lo=+$('lo').value/60,hi=+$('hi').value/60;
  const mo=resamp(r.t,r.m,t0,fs,N),ringR=[r.rr,r.rg,r.rb].map(a=>resamp(r.t,a,t0,fs,N)),
   glR=(GL.t.length>40&&GL.t[0]<t0+1&&GL.t[GL.t.length-1]>t1-1)?[GL.r,GL.g,GL.b].map(a=>resamp(GL.t,a,t0,fs,N)):null,
-  ringC=ringR.map((a,k)=>{if(!glR)return a;const m1=mean(a)||1,m2=mean(glR[k])||1;return Float32Array.from(a,(v,i)=>.5*(v/m1+glR[k][i]/m2))}),
-  ring=ringC.map(a=>ma(a,Math.round(fs*.3)));
- const flkD=dft(bpf(ringC[1],fs,lo,hi),fs,lo,hi,.01);let fkp=0;for(let i=1;i<flkD.p.length;i++)if(flkD.p[i]>flkD.p[fkp])fkp=i;const flk={f:flkD.fr[fkp],snr:snrAt(flkD,flkD.fr[fkp])};   /* lighting flicker = narrow-band peak in the background luminance */
- const auto=$('illauto').checked,rs0=spectrum(bpf(ringC[1],fs,lo,hi),fs,lo,hi,null),alp=auto?(rs0.snr>3?1:.6):+$('ill').value/100;
+  ring=ringR.map(a=>ma(a,Math.round(fs*.3))),
+   flickerRef=glR||ringR,flickerSource=glR?'global background':'local non-skin reference'
+ const flkD=dft(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,.01);let fkp=0;for(let i=1;i<flkD.p.length;i++)if(flkD.p[i]>flkD.p[fkp])fkp=i;const flk={f:flkD.fr[fkp],snr:snrAt(flkD,flkD.fr[fkp])};   /* lighting flicker = narrow-band peak in the background luminance */
+ const auto=$('illauto').checked,rs0=spectrum(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,null),alp=auto?(rs0.snr>3?1:.6):+$('ill').value/100;
  if(auto){r.alp=alp;$('ill').value=Math.round(alp*100);$('illv').textContent=Math.round(alp*100);$('illnote').textContent=alp>.9?'(auto: flicker detected)':'(auto)'}
  const fix=(c,k)=>{if(alp>0){const q=ring[k],m0=mean(q);for(let i=0;i<N;i++)c[i]/=Math.pow(Math.max(q[i]/m0,.2),alp)}return c};
  const raw=[r.r,r.g,r.b].map(a=>resamp(r.t,a,t0,fs,N)),rawm=raw.map(mean),ch=raw.map((c,k)=>fix(Float32Array.from(c),k));
@@ -314,7 +315,7 @@ function analyze(r){
   hh.push({t:tt,raw:bpm,snr,still,g:key,dl,bp});
   let k=ks;for(let i=hh.length-1;i>=0&&hh[i].g===key;i--){hh[i].vb=(E.fr[0]+.01*k)*60;if(i===0||hh[i-1].g!==key||!hh[i].bp)break;k=hh[i].bp[k]}
   r.bpm=(r.badN>=3)?null:hh[hh.length-1].vb;if(hh.length>1500)hh.shift()}}
- r.info={snr,sdnn,rmssd,hrP,resp,pi,beats:ibi.length+1,dur,mot:(()=>{const q=mean(mo);return q<.08?'low':q<.3?'moderate':'high'})(),skin:Math.round(r.skin||0),rgb:rawm.map(Math.round),tone:tone(ia),ita:Math.round(ia),meth:best.k,nb:used,light,lum:Math.round(r.lum||0),settling:r.hist.length<8};CHD=true}
+ r.info={snr,sdnn,rmssd,hrP,resp,pi,beats:ibi.length+1,dur,mot:(()=>{const q=mean(mo);return q<.08?'low':q<.3?'moderate':'high'})(),skin:Math.round(r.skin||0),rgb:rawm.map(Math.round),tone:tone(ia),ita:Math.round(ia),meth:best.k,nb:used,light,lum:Math.round(r.lum||0),flickerReference:flickerSource,settling:r.hist.length<8};CHD=true}
 let RR=0;const LASTH={};
 function setHTML(id,h){if(LASTH[id]!==h){LASTH[id]=h;$(id).innerHTML=h}}
 setInterval(()=>{if(rois.length)analyze(rois[RR++%rois.length])},150);
@@ -334,7 +335,7 @@ function renderInfo(){
   <span>Skin perfusion index:</span> ${fm(f.pi,2)}%<br>
   <span>Tracking:</span> ${r.lost?'no skin in box':'locked'} &nbsp; <span>Motion:</span> ${f.mot} &nbsp; <span>Skin pixels:</span> ${f.skin}%<br>
   ${sq?`<span>Quality index:</span> <b style="color:${sq.c}">${sq.v}</b>/100`:''}${bk>=0?` &nbsp; <span>Best region:</span> ${REG9[bk]}`:''}<br>
-  <span>Lighting:</span> ${f.light} (${f.lum}/255)<br><span>Skin tone (est.):</span> ${f.tone} (ITA ${f.ita}°)<br><span>Method:</span> ${f.meth} · ${f.nb} blocks<br>
+  <span>Lighting:</span> ${f.light} (${f.lum}/255) · flicker ref: ${f.flickerReference}<br><span>Skin tone (est.):</span> ${f.tone} (ITA ${f.ita}°)<br><span>Method:</span> ${f.meth} · ${f.nb} blocks<br>
   <span>Mean color RGB:</span> ${f.rgb.join(', ')}</div>`}).join(''))}
 
 /* ---------- Stats, BPM history chart, report, playback UI ---------- */
