@@ -393,7 +393,7 @@ $('csv').onclick=async()=>{if(!rois.some(r=>r.hist.length)){msg('No results yet.
  const rows=['person,time_s,bpm_tracked,bpm_window,snr_db,valid'+(REFHR?',bpm_reference':'')];
  rois.forEach((r,i)=>r.hist.forEach(h=>{const x=REFHR?refAt(h.t):null;rows.push([i+1,h.t.toFixed(2),(h.vb!=null?h.vb:h.raw).toFixed(2),h.raw.toFixed(2),h.snr.toFixed(2),h.still?1:0].join(',')+(REFHR?','+(x==null?'':x.toFixed(2)):''))}));
  const res=await saveFile('heart-rate-timeline.csv','text/csv',rows.join('\n')+'\n');msg(res==='saved'?'CSV saved.':res==='cancelled'?'Download cancelled.':'Could not save the CSV.')};
-function seekTo(t){const target=Math.min(Math.max(0,t),Math.max(0,v.duration-.001));if(Math.abs(v.currentTime-target)<1e-4)return Promise.resolve(v.currentTime);return new Promise((resolve,reject)=>{let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);v.removeEventListener('seeked',h);v.removeEventListener('error',err);resolve(v.currentTime)},h=()=>finish(),err=()=>{if(done)return;done=true;clearTimeout(timer);v.removeEventListener('seeked',h);v.removeEventListener('error',err);reject(new Error('Video seek failed'))};const timer=setTimeout(finish,5000);v.addEventListener('seeked',h,{once:true});v.addEventListener('error',err,{once:true});try{v.currentTime=target}catch(e){err()}})}
+function seekTo(t){const target=Math.min(Math.max(0,t),Math.max(0,v.duration-.001));if(Math.abs(v.currentTime-target)<1e-4)return Promise.resolve(v.currentTime);return new Promise((resolve,reject)=>{let done=false;const finish=()=>{if(done)return;done=true;clearTimeout(timer);v.removeEventListener('seeked',h);v.removeEventListener('error',err);resolve(v.currentTime)},h=()=>finish(),err=()=>{if(done)return;done=true;clearTimeout(timer);v.removeEventListener('seeked',h);v.removeEventListener('error',err);reject(new Error('Video seek failed'))};const timer=setTimeout(()=>err(new Error('Video seek timed out')),5000);v.addEventListener('seeked',h,{once:true});v.addEventListener('error',err,{once:true});try{v.currentTime=target}catch(e){err()}})}
 /* Full-video mode requests samples at up to 30 Hz. Each sample uses the decoded video's actual currentTime; this does not claim every source frame is decoded. */
 async function analyzeAll(){
  if(ACC){ACCSTOP=true;return}
@@ -404,12 +404,15 @@ async function analyzeAll(){
   const st=1/30,t0=0,n=Math.floor(v.duration/st),w0=performance.now();
   resetData(true);lastT=-1;rois.forEach(r=>{r.lost=false;r.lowSince=null});
   await seekTo(0);
+  if(autoOn&&!rois.length)await $('auto').onclick();
+  if(!rois.length)throw new Error('No face region is available for analysis. Detect a face or draw a region first.');
   for(let k=0;k<n&&!ACCSTOP;k++){await seekTo(t0+k*st);grab(v.currentTime);
    if(k%24===23){rois.forEach(analyze);renderInfo();$('qual').innerHTML=qualityNotes().join('<br>');syncRefUI()}
    if(k%21===20&&autoOn&&$('live').checked)await liveStep(true);
    if(k%15===0)msg('Sampling video\u2026 '+Math.round(100*k/n)+'%')}
   rois.forEach(analyze);renderInfo();syncRefUI();
   msg(ACCSTOP?'Analysis stopped.':'Analysis complete in '+((performance.now()-w0)/1000).toFixed(0)+' s. You can download the PDF / CSV report now.')}
+ catch(error){msg('Analysis could not complete: '+(error&&error.message?error.message:'unexpected error'))}
  finally{ACC=false;baseReset();$('acc').textContent='Analyze Full Video'}}
 $('acc').onclick=analyzeAll;
 function label(r,i){const c=r.lost?'#888':COL[i%8],txt=r.lost?(i+1)+'  no skin':(i+1)+(r.bpm?'  '+Math.round(r.bpm)+' \u2665':'');
