@@ -67,7 +67,7 @@ $('auto').onclick=async()=>{
   autoOn=true;if(!f.length){msg('No face found in this frame yet. Press play: faces are picked up automatically as they appear (or draw a box).');return}
   rois=f.map(([cx,cy,s])=>{const r=newRoi(cx-.5*s,cy-.55*s,s,1.1*s);r.ell=true;r.auto=true;return r});sel=-1;resizeT();resetData();msg('Detected '+rois.length+' face(s). Press play: boxes follow the faces, including zoom in/out.')}
  catch(e){msg('Auto-detection failed. Draw the boxes manually.')}};
-function newRoi(x,y,w,h){return{hist:[],lock:0,x:Math.max(0,x),y:Math.max(0,y),w:Math.max(8,Math.round(w)),h:Math.max(8,Math.round(h)),t:[],bk:[],r:[],g:[],b:[],m:[],rr:[],rg:[],rb:[],init:false,bpm:null,info:null,sig:null,spec:null}}
+function newRoi(x,y,w,h){return{hist:[],lock:0,x:Math.max(0,x),y:Math.max(0,y),w:Math.max(8,Math.round(w)),h:Math.max(8,Math.round(h)),t:[],bk:[],r:[],g:[],b:[],m:[],rr:[],rg:[],rb:[],rq:[],init:false,bpm:null,info:null,sig:null,spec:null}}
 
 /* ---------- الرسم بالفأرة ---------- */
 const pos=e=>{const r=vc.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
@@ -79,7 +79,7 @@ vc.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;const w=Math.abs(d.x2-
 
 /* ---------- Capture, optical-flow tracking, adaptive skin model ---------- */
 let prevPyr=null,fsize=0,fname='',PS=25,PROC=0,AB={p:0,t:0},ACC=false,ACCSTOP=false,COV=null;const GL={t:[],r:[],g:[],b:[]};const DT=[];
-function resetData(clearHistory=false){GL.t=[];GL.r=[];GL.g=[];GL.b=[];DT.length=0;PROC=0;rois.forEach(r=>{r.t=[];r.bk=[];r.r=[];r.g=[];r.b=[];r.m=[];r.rr=[];r.rg=[];r.rb=[];if(clearHistory){r.hist=[];r.bpm=null;r.info=null;r.sig=null;r.spec=null;r.pk=null;r.lock=0;r.init=false;r.mod=null;r.mod0=null;r.B=null;r.sm=null;r.lowSince=null;r.lost=false;r.badN=0;r.efq=null;r.skin=null;r.skin0=null;r.satf=null;r.lum=null;r.lr=null;r.lg=null;r.lb=null;r.dark=false;r.meth=null;r.cons=null;r.bq=null;r.bqm=null;r.alp=null;r.fw=null;r.fh=null}});prevPyr=null;pbi=0}
+function resetData(clearHistory=false){GL.t=[];GL.r=[];GL.g=[];GL.b=[];DT.length=0;PROC=0;rois.forEach(r=>{r.t=[];r.bk=[];r.r=[];r.g=[];r.b=[];r.m=[];r.rr=[];r.rg=[];r.rb=[];r.rq=[];if(clearHistory){r.hist=[];r.bpm=null;r.info=null;r.sig=null;r.spec=null;r.pk=null;r.lock=0;r.init=false;r.mod=null;r.mod0=null;r.B=null;r.sm=null;r.lowSince=null;r.lost=false;r.badN=0;r.efq=null;r.skin=null;r.skin0=null;r.satf=null;r.lum=null;r.lr=null;r.lg=null;r.lb=null;r.dark=false;r.meth=null;r.cons=null;r.bq=null;r.bqm=null;r.alp=null;r.fw=null;r.fh=null}});prevPyr=null;pbi=0}
 const PB=[null,null];let pbi=0;
 function pyr(d){const n=W*H;let B=PB[pbi];if(!B||B.W!==W||B.H!==H){const L=[{g:new Float32Array(n),w:W,h:H}];for(let k=1;k<3;k++){const w=L[k-1].w>>1,h=L[k-1].h>>1;L.push({g:new Float32Array(w*h),w,h})}B=PB[pbi]={W,H,L}}
  pbi^=1;const L=B.L,g0=L[0].g;for(let i=0,j=0;i<n;i++,j+=4)g0[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];
@@ -166,11 +166,11 @@ function sample(r,d,t,sp){
  if(n>=Math.max(15,.04*area)){
   r.t.push(t);r.bk.push(mkbk(bs,sr,sg,sb,n));r.r.push(sr/n);r.g.push(sg/n);r.b.push(sb/n);r.m.push(sp);
   if(rn>=20){r.lr=rr/rn;r.lg=rg/rn;r.lb=rb/rn}
-  r.rr.push(r.lr||sr/n);r.rg.push(r.lg||sg/n);r.rb.push(r.lb||sb/n);hfilter(r);
+  r.rr.push(r.lr||sr/n);r.rg.push(r.lg||sg/n);r.rb.push(r.lb||sb/n);r.rq.push(rn>=20?1:0);hfilter(r);
   const adaptSkin=nst>Math.max(30,.02*area)&&sf>12&&sp<.35&&(r.satf||0)<.04&&(!lm||Math.abs((r.lum||lm)-lm)<.3*lm);
    if(adaptSkin){const u1=a1/nst,u2=a2/nst,v1=Math.sqrt(Math.max(q1/nst-u1*u1,0)),v2=Math.sqrt(Math.max(q2/nst-u2*u2,0));
     r.mod=[.99*m1+.01*u1,.99*m2+.01*u2,.99*s1+.01*Math.max(v1*1.15,3),.99*s2+.01*Math.max(v2*1.15,3)].map((x,i)=>{const M=r.mod0;return i<2?Math.min(Math.max(x,M[i]-2*M[i+2]),M[i]+2*M[i+2]):Math.min(x,2*M[i])})}}
- {const lim=t-70;if(r.t.length&&r.t[0]<lim-1){let c=0;while(c<r.t.length&&r.t[c]<lim)c++;for(const a of[r.t,r.bk,r.r,r.g,r.b,r.m,r.rr,r.rg,r.rb])a.splice(0,c)}}
+ {const lim=t-70;if(r.t.length&&r.t[0]<lim-1){let c=0;while(c<r.t.length&&r.t[c]<lim)c++;for(const a of[r.t,r.bk,r.r,r.g,r.b,r.m,r.rr,r.rg,r.rb,r.rq])a.splice(0,c)}}
 }
 function gref(d,t){let sr=0,sg=0,sb=0,n=0;const bx=rois.map(r=>[r.x-r.w*.35,r.y-r.h*.35,r.x+r.w*1.35,r.y+r.h*1.35]);
  for(let y=0;y<H;y+=3)for(let x=0;x<W;x+=3){let hit=false;for(const q of bx)if(x>=q[0]&&x<q[2]&&y>=q[1]&&y<q[3]){hit=true;break}
@@ -258,16 +258,17 @@ function analyze(r){
  PS=r.lock>=3?14:28;const fs=30,N=Math.floor(dur*fs),lo=+$('lo').value/60,hi=+$('hi').value/60;
  const mo=resamp(r.t,r.m,t0,fs,N),ringR=[r.rr,r.rg,r.rb].map(a=>resamp(r.t,a,t0,fs,N)),
   glR=(GL.t.length>40&&GL.t[0]<t0+1&&GL.t[GL.t.length-1]>t1-1)?[GL.r,GL.g,GL.b].map(a=>resamp(GL.t,a,t0,fs,N)):null,
-  ring=ringR.map(a=>ma(a,Math.round(fs*.3))),
-   flickerRef=glR||ringR,flickerSource=glR?'global background':'local non-skin reference'
- const flkD=dft(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,.01);let fkp=0;for(let i=1;i<flkD.p.length;i++)if(flkD.p[i]>flkD.p[fkp])fkp=i;const flk={f:flkD.fr[fkp],snr:snrAt(flkD,flkD.fr[fkp])};   /* lighting flicker = narrow-band peak in the background luminance */
- const auto=$('illauto').checked,rs0=spectrum(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,null),alp=auto?(rs0.snr>3?1:.6):+$('ill').value/100;
+  localRefOK=!!(r.rq&&mean(resamp(r.t,r.rq,t0,fs,N))>.7),illumRef=glR||(localRefOK?ringR:null),
+  ring=illumRef?illumRef.map(a=>ma(a,Math.round(fs*.3))):null,
+  flickerRef=illumRef,flickerSource=glR?'global background':localRefOK?'local non-skin reference':'unavailable (no clean background reference)'
+ const flkD=flickerRef?dft(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,.01):null;let fkp=0;if(flkD)for(let i=1;i<flkD.p.length;i++)if(flkD.p[i]>flkD.p[fkp])fkp=i;const flk=flkD?{f:flkD.fr[fkp],snr:snrAt(flkD,flkD.fr[fkp])}:{f:0,snr:0};   /* lighting flicker = narrow-band peak in the background luminance */
+ const auto=$('illauto').checked,rs0=flickerRef?spectrum(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,null):{snr:0,f:0},alp=auto?(rs0.snr>3?1:.6):+$('ill').value/100;
  if(auto){r.alp=alp;$('ill').value=Math.round(alp*100);$('illv').textContent=Math.round(alp*100);$('illnote').textContent=alp>.9?'(auto: flicker detected)':'(auto)'}
- const fix=(c,k)=>{if(alp>0){const q=ring[k],m0=mean(q);for(let i=0;i<N;i++)c[i]/=Math.pow(Math.max(q[i]/m0,.2),alp)}return c};
+ const fix=(c,k)=>{if(alp>0&&ring){const q=ring[k],m0=mean(q);for(let i=0;i<N;i++)c[i]/=Math.pow(Math.max(q[i]/m0,.2),alp)}return c};
  const raw=[r.r,r.g,r.b].map(a=>resamp(r.t,a,t0,fs,N)),rawm=raw.map(mean),ch=raw.map((c,k)=>fix(Float32Array.from(c),k));
  const M={POS:c=>posM(c,mo,fs),CHROM:c=>chromM(c,fs,lo,hi),GREEN:greenM,LGI:lgiM,OMIT:omitM,PBV:pbvM};
  /* adaptive noise cancellation: the background has no pulse, so whatever pulse-band energy it shows is lighting noise; regress it out of the face signal */
- const REF={},REG={};for(const k in M){REF[k]=bpf(M[k](ringR),fs,lo,hi);REG[k]=glR?bpf(M[k](glR),fs,lo,hi):null}
+ const REF={},REG={};for(const k in M){REF[k]=localRefOK?bpf(M[k](ringR),fs,lo,hi):null;REG[k]=glR?bpf(M[k](glR),fs,lo,hi):null}
  const anc=(sg,k)=>{if(alp<=0)return sg;const rf=[REF[k],REG[k]].filter(Boolean),m=rf.length,o=new Float32Array(N),st=Math.min(1,alp*2);
  const dot=(a,b)=>{let q=0;for(let i=0;i<N;i++)q+=a[i]*b[i];return q},A=rf.map(a=>rf.map(b=>dot(a,b))),c=rf.map(a=>dot(a,sg));
  let be=new Array(m).fill(0);
