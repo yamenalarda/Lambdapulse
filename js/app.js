@@ -17,8 +17,33 @@ function peaks(s,fs){const sd=std(s),p=[];let last=-1e9;for(let i=1;i<s.length-1
  return p.map(i=>{const a=s[i-1],b=s[i],c=s[i+1],d=a-2*b+c;return i+(d?.5*(a-c)/d:0)})}
 
 /* ---------- تحميل الفيديو ---------- */
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;ACCSTOP=true;v.pause();if(videoObjectUrl){URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=null}v.removeAttribute('src');v.load();fname=f.name;fsize=f.size;autoOn=false;rois=[];sel=-1;lastT=-1;resetData(true);COV=null;AB={p:0,t:0};
- videoObjectUrl=URL.createObjectURL(f);v.loop=false;v.onloadedmetadata=()=>{const s=Math.min(1,640/v.videoWidth);W=Math.round(v.videoWidth*s);H=Math.round(v.videoHeight*s);vc.width=off.width=W;vc.height=off.height=H;v.currentTime=0;msg('Ready. Draw a box on each person (or press Auto-detect), then play the video.')};v.onerror=()=>msg('Could not load this video. Try another supported video file.');v.src=videoObjectUrl;v.load()};
+function refreshVideoFrame(){
+ if(!v.videoWidth||!v.videoHeight||v.readyState<2||v.seeking)return false;
+ try{ox.drawImage(v,0,0,W,H);return true}catch(e){return false}
+}
+$('file').onchange=e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;e.target.value='';
+ if(!f.size){msg('This video file is empty. Choose another file.');return}
+ ACCSTOP=true;v.pause();
+ if(videoObjectUrl){URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=null}
+ v.removeAttribute('src');v.load();fname=f.name;fsize=f.size;autoOn=false;rois=[];sel=-1;lastT=-1;
+ resetData(true);COV=null;AB={p:0,t:0};msg('Loading video…');
+ videoObjectUrl=URL.createObjectURL(f);v.loop=false;v.preload='auto';
+ v.onloadedmetadata=()=>{
+  if(!v.videoWidth||!v.videoHeight){msg('The selected file has no readable video track.');return}
+  const scale=Math.min(1,640/v.videoWidth);W=Math.max(1,Math.round(v.videoWidth*scale));H=Math.max(1,Math.round(v.videoHeight*scale));
+  vc.width=off.width=W;vc.height=off.height=H;
+  refreshVideoFrame();msg('Video loaded: '+v.videoWidth+' × '+v.videoHeight+'. Draw a box on each person (or press Auto-detect), then play.');
+  syncUI();CHD=true;
+ };
+ v.onerror=()=>{
+  const code=v.error&&v.error.code;
+  const detail=code===4?' This codec or container may not be supported by your browser. Try MP4 (H.264) or WebM (VP8/VP9).':'';
+  msg('Could not decode this video.'+detail+' Select another video file.');
+ };
+ v.onloadeddata=()=>{refreshVideoFrame();CHD=true};
+ v.src=videoObjectUrl;v.load();
+};
 ['win','lo','hi','ill'].forEach(k=>$(k).oninput=e=>$(k+'v').textContent=e.target.value);
 $('del').onclick=()=>{if(sel>=0){rois.splice(sel,1);sel=-1;resizeT()}};
 $('clr').onclick=()=>{rois=[];sel=-1;autoOn=false;resizeT()};
@@ -484,7 +509,7 @@ $('bpmAuto').onchange=e=>{
  CHD=true;
 };
 $('illauto').onchange=e=>{$('ill').disabled=e.target.checked;if(!e.target.checked)$('illnote').textContent=''};
-v.onseeked=v.onloadeddata=()=>{if(v.videoWidth&&!ACC){try{ox.drawImage(v,0,0,W,H)}catch(e){}}};
+v.onseeked=()=>{if(!ACC)refreshVideoFrame();CHD=true};
 v.onseeking=()=>{if(ACC)return;resetData(true);lastT=-1;baseReset();COV=null;renderInfo();syncRefUI();$('qual').innerHTML=qualityNotes().join('<br>');msg('Position changed. Previous analysis results were cleared; play or analyze again from this point.')};v.onplaying=baseReset;
 v.onended=()=>msg('Video finished. You can download the PDF report now.');
 /* ---------- YouTube-style player: controls appear on hover, auto-hide while playing, same shortcuts ---------- */
@@ -543,7 +568,7 @@ syncUI();
 function resizeT(){tc.height=Math.max(1,rois.length)*140;CHD=true}
 let CHD=true;
 function drawVideoLayer(){
- if(v.videoWidth)vx.drawImage(off,0,0);else{vx.fillStyle='#000';vx.fillRect(0,0,W,H);vx.fillStyle='#666';vx.font='16px Arial';vx.textAlign='center';vx.fillText('Load a video from the control panel',W/2,H/2)}
+ if(v.videoWidth){refreshVideoFrame();vx.drawImage(off,0,0)}else{vx.fillStyle='#000';vx.fillRect(0,0,W,H);vx.fillStyle='#666';vx.font='16px Arial';vx.textAlign='center';vx.fillText('Load a video from the control panel',W/2,H/2)}
  if($('mask').checked)rois.forEach(r=>{if(r.mc)vx.drawImage(r.mc,r.x|0,r.y|0)});
  if($('rq').checked)rois.forEach(r=>{if(!r.bq||r.lost)return;const mx=r.bqm||1;r.bq.forEach((q,k)=>{const u=q/mx;vx.fillStyle='rgba('+Math.round(255*(1-u))+','+Math.round(220*u)+',60,.38)';vx.fillRect(r.x+(k%3)*r.w/3,r.y+((k/3)|0)*r.h/3,r.w/3,r.h/3)})});
  vx.lineWidth=2;vx.font='bold 14px Arial';vx.textAlign='left';
