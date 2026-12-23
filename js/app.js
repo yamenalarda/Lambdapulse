@@ -262,9 +262,9 @@ function analyze(r){
   ring=illumRef?illumRef.map(a=>ma(a,Math.round(fs*.3))):null,
   flickerRef=illumRef,flickerSource=glR?'global background':localRefOK?'local non-skin reference':'unavailable (no clean background reference)';
  const flkD=flickerRef?dft(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,.01):null;let fkp=0;if(flkD)for(let i=1;i<flkD.p.length;i++)if(flkD.p[i]>flkD.p[fkp])fkp=i;const flk=flkD?{f:flkD.fr[fkp],snr:snrAt(flkD,flkD.fr[fkp])}:{f:0,snr:0};   /* lighting flicker = narrow-band peak in the background luminance */
- const auto=$('illauto').checked,rs0=flickerRef?spectrum(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,null):{snr:0,f:0},alp=auto?(rs0.snr>3?1:.6):+$('ill').value/100;
+ const auto=$('illauto').checked,rs0=flickerRef?spectrum(bpf(flickerRef[1],fs,lo,hi),fs,lo,hi,null):{snr:0,f:0},alp=auto?(flickerRef?(rs0.snr>3?1:.6):0):+$('ill').value/100;
  if(auto){r.alp=alp;$('ill').value=Math.round(alp*100);$('illv').textContent=Math.round(alp*100);$('illnote').textContent=alp>.9?'(auto: flicker detected)':'(auto)'}
- const fix=(c,k)=>{if(alp>0&&ring){const q=ring[k],m0=mean(q);for(let i=0;i<N;i++)c[i]/=Math.pow(Math.max(q[i]/m0,.2),alp)}return c};
+ const fix=(c,k)=>{if(alp>0&&ring){const q=ring[k],m0=mean(q);if(m0>1e-6)for(let i=0;i<N;i++)c[i]/=Math.pow(Math.max(q[i]/m0,.2),alp)}return c};
  const raw=[r.r,r.g,r.b].map(a=>resamp(r.t,a,t0,fs,N)),rawm=raw.map(mean),ch=raw.map((c,k)=>fix(Float32Array.from(c),k));
  const M={POS:c=>posM(c,mo,fs),CHROM:c=>chromM(c,fs,lo,hi),GREEN:greenM,LGI:lgiM,OMIT:omitM,PBV:pbvM};
  /* adaptive noise cancellation: the background has no pulse, so whatever pulse-band energy it shows is lighting noise; regress it out of the face signal */
