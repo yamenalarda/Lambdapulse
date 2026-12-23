@@ -79,7 +79,7 @@ vc.onpointerup=e=>{if(!drag)return;const d=drag;drag=null;const w=Math.abs(d.x2-
 
 /* ---------- Capture, optical-flow tracking, adaptive skin model ---------- */
 let prevPyr=null,fsize=0,fname='',PS=25,PROC=0,AB={p:0,t:0},ACC=false,ACCSTOP=false,COV=null;const GL={t:[],r:[],g:[],b:[]};const DT=[];
-function resetData(clearHistory=false){GL.t=[];GL.r=[];GL.g=[];GL.b=[];DT.length=0;PROC=0;rois.forEach(r=>{r.t=[];r.bk=[];r.r=[];r.g=[];r.b=[];r.m=[];r.rr=[];r.rg=[];r.rb=[];if(clearHistory){r.hist=[];r.bpm=null;r.info=null;r.sig=null;r.spec=null;r.pk=null;r.lock=0;r.init=false;r.mod=null;r.mod0=null;r.B=null;r.sm=null;r.lowSince=null;r.lost=false;r.badN=0;r.efq=null}});prevPyr=null;pbi=0}
+function resetData(clearHistory=false){GL.t=[];GL.r=[];GL.g=[];GL.b=[];DT.length=0;PROC=0;rois.forEach(r=>{r.t=[];r.bk=[];r.r=[];r.g=[];r.b=[];r.m=[];r.rr=[];r.rg=[];r.rb=[];if(clearHistory){r.hist=[];r.bpm=null;r.info=null;r.sig=null;r.spec=null;r.pk=null;r.lock=0;r.init=false;r.mod=null;r.mod0=null;r.B=null;r.sm=null;r.lowSince=null;r.lost=false;r.badN=0;r.efq=null;r.skin=null;r.skin0=null;r.satf=null;r.lum=null;r.lr=null;r.lg=null;r.lb=null;r.dark=false;r.meth=null;r.cons=null;r.bq=null;r.bqm=null;r.alp=null;r.fw=null;r.fh=null}});prevPyr=null;pbi=0}
 const PB=[null,null];let pbi=0;
 function pyr(d){const n=W*H;let B=PB[pbi];if(!B||B.W!==W||B.H!==H){const L=[{g:new Float32Array(n),w:W,h:H}];for(let k=1;k<3;k++){const w=L[k-1].w>>1,h=L[k-1].h>>1;L.push({g:new Float32Array(w*h),w,h})}B=PB[pbi]={W,H,L}}
  pbi^=1;const L=B.L,g0=L[0].g;for(let i=0,j=0;i<n;i++,j+=4)g0[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];
