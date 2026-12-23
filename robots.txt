@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yamenalarda.github.io/Lambdapulse/sitemap.xml
