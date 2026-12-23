@@ -18,7 +18,7 @@
 
 LambdaPulse is a browser-based remote photoplethysmography (rPPG) experiment. It analyses subtle colour changes in facial skin in a video to estimate pulse rate. Video processing is designed to run locally in your browser rather than uploading your selected video to a project server.
 
-## What it can do
+## Features
 
 - Load a local video and detect faces automatically, or select regions manually.
 - Track selected faces as they move and change scale.
@@ -27,6 +27,25 @@ LambdaPulse is a browser-based remote photoplethysmography (rPPG) experiment. It
 - Inspect lighting, motion, and compression issues that may affect results.
 - Compare estimates with a reference heart-rate file and calculate validation metrics.
 - Export reports as PDF and timelines as CSV.
+
+## Project layout
+
+```text
+LambdaPulse/
+├── index.html                  # Page structure, metadata and embedded vendor/model payloads
+├── css/
+│   └── app.css                 # Application styles
+├── js/
+│   └── app.js                  # Application logic
+├── assets/
+│   └── brand/                  # Icons and social preview image
+├── docs/
+│   └── USAGE.md                # User guide
+├── LICENSE                     # MIT terms for original project-authored material only
+└── THIRD_PARTY_NOTICES.md      # Third-party licenses and restrictions
+```
+
+The application logic and stylesheet are separated from the HTML entry point. Third-party libraries and the face-detection model remain embedded in the HTML to preserve the current self-contained, offline-friendly loading behaviour.
 
 ## Try it
 
@@ -47,16 +66,17 @@ Video analysis runs in the browser. LambdaPulse does not upload the selected vid
 - Accuracy can be affected by lighting, movement, compression, frame rate, skin visibility, and face size.
 - HRV and respiration outputs are approximate and should not be treated as clinically validated measurements.
 - The included face detector may fail for some poses or conditions; manual region selection is available as a fallback.
+- The project has not yet been clinically validated or comprehensively benchmarked on public rPPG datasets.
 
-## Third-party components
+## Licensing
 
-This project includes third-party software and a face-detection model. Their notices and separate licensing conditions are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+**Do not interpret the root MIT `LICENSE` as a blanket license for every byte in this repository.** It covers only original material authored for LambdaPulse. Bundled third-party software and the face-detection cascade retain their own terms. In particular, the bundled pico `facefinder` cascade has additional restrictions and is not MIT-licensed. Review [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) before copying, modifying, redistributing, or using the project commercially.
 
 ## Author
 
 Created by **Yamen Kareem Arda (Yamen Arada)**.
 
-Copyright © 2026 Yamen Kareem Arda. All rights reserved except for the permissions expressly granted by the applicable licenses.
+Copyright © 2026 Yamen Kareem Arda, for original project-authored material only, subject to the scope and exclusions in [LICENSE](LICENSE).
 
 ---
 
