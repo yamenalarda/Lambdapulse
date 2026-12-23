@@ -1,7 +1,7 @@
 {
-  "name": "Video Pulse Lab",
-  "short_name": "Pulse Lab",
-  "description": "Free open-source tool that estimates heart rate for several people from an ordinary video using rPPG. Runs privately in your browser; exports PDF and CSV.",
+  "name": "LambdaPulse — Video Pulse Lab",
+  "short_name": "LambdaPulse",
+  "description": "Estimate heart rate from ordinary videos using rPPG. Runs locally in your browser; videos are not uploaded.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
