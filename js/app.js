@@ -18,7 +18,7 @@ function peaks(s,fs){const sd=std(s),p=[];let last=-1e9;for(let i=1;i<s.length-1
 
 /* ---------- تحميل الفيديو ---------- */
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;ACCSTOP=true;v.pause();if(videoObjectUrl){URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=null}v.removeAttribute('src');v.load();fname=f.name;fsize=f.size;autoOn=false;rois=[];sel=-1;lastT=-1;resetData(true);COV=null;AB={p:0,t:0};
- videoObjectUrl=URL.createObjectURL(f);v.loop=false;v.onloadedmetadata=()=>{const s=Math.min(1,640/v.videoWidth);W=Math.round(v.videoWidth*s);H=Math.round(v.videoHeight*s);vc.width=off.width=W;vc.height=off.height=H;v.currentTime=0;msg('Ready. Draw a box on each person (or press Auto-detect), then play the video.')};v.onerror=()=>msg('Could not load this video. Try another supported video file.')};
+ videoObjectUrl=URL.createObjectURL(f);v.loop=false;v.onloadedmetadata=()=>{const s=Math.min(1,640/v.videoWidth);W=Math.round(v.videoWidth*s);H=Math.round(v.videoHeight*s);vc.width=off.width=W;vc.height=off.height=H;v.currentTime=0;msg('Ready. Draw a box on each person (or press Auto-detect), then play the video.')};v.onerror=()=>msg('Could not load this video. Try another supported video file.');v.src=videoObjectUrl;v.load()};
 ['win','lo','hi','ill'].forEach(k=>$(k).oninput=e=>$(k+'v').textContent=e.target.value);
 $('del').onclick=()=>{if(sel>=0){rois.splice(sel,1);sel=-1;resizeT()}};
 $('clr').onclick=()=>{rois=[];sel=-1;autoOn=false;resizeT()};
