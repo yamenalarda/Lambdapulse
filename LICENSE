@@ -1,16 +1,24 @@
 MIT License
 
+## Scope of this license
+
+This MIT License applies only to the original code, documentation, and other material authored for the LambdaPulse project by its author, except for any third-party material identified in `THIRD_PARTY_NOTICES.md` or otherwise marked with its own copyright or license notice.
+
+It does NOT grant rights to third-party libraries, models, datasets, or other assets bundled with or referenced by this repository. Those components remain under their respective licenses and restrictions. In particular, the bundled pico.js face-detection cascade named `facefinder` is subject to additional restrictions and is not covered by this MIT License.
+
+If a file contains both original project code and third-party material, this license applies only to the original project-authored portions; the third-party portions remain separately licensed.
+
 Copyright (c) 2026 Yamen Kareem Arda
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+of the original project-authored Software and associated documentation files
+(the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom
+the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+copies or substantial portions of the original project-authored Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
