@@ -131,10 +131,12 @@ button:hover{background:#3a3a3a}
   <div id="msg">Load a video, then drag a box on each person's forehead or cheek.</div>
   <label>Analysis window: <span id="winv">20</span> s</label>
   <input type="range" id="win" min="8" max="40" step="1" value="20">
-  <label>Min BPM: <span id="lov">45</span></label>
-  <input type="range" id="lo" min="30" max="100" step="1" value="45">
+  <label style="margin-top:4px"><input type="checkbox" id="bpmAuto" checked> Automatic BPM range</label>
+  <div class="note" id="bpmNote">Auto uses a broad 40–200 BPM search range. Turn off to set custom limits.</div>
+  <label>Min BPM: <span id="lov">40</span></label>
+  <input type="range" id="lo" min="30" max="100" step="1" value="40" disabled>
   <label>Max BPM: <span id="hiv">200</span></label>
-  <input type="range" id="hi" min="120" max="240" step="5" value="200">
+  <input type="range" id="hi" min="120" max="240" step="5" value="200" disabled>
   <label><input type="checkbox" id="spec" checked> Show spectrum</label>
   <label><input type="checkbox" id="trk" checked> Smart tracking (optical flow)</label>
   <label><input type="checkbox" id="mask"> Show skin / background mask</label>
@@ -1235,7 +1237,7 @@ async function downloadReport(){
  d.setFont('helvetica','bold');d.setFontSize(20);d.setTextColor(20);d.text('Heart Rate Analysis Report',L,y);y+=7;
  
  const all=rois.flatMap(r=>r.hist.map(p=>p.t)),span=Math.max(...all)-Math.min(...all);
- para(new Date().toLocaleString()+'  |  Video: '+(fname||'unnamed')+'  |  Analyzed span: '+fmt(span)+'  |  Window '+$('win').value+' s  |  Band '+$('lo').value+'-'+$('hi').value+' BPM  |  Lighting correction '+($('illauto').checked?'auto ':'')+$('ill').value+'%  |  Tracking '+($('trk').checked?'on':'off'),8.5,90);y+=3;
+ para(new Date().toLocaleString()+'  |  Video: '+(fname||'unnamed')+'  |  Analyzed span: '+fmt(span)+'  |  Window '+$('win').value+' s  |  '+($('bpmAuto').checked?'Auto band ':'Manual band ')+$('lo').value+'-'+$('hi').value+' BPM  |  Lighting correction '+($('illauto').checked?'auto ':'')+$('ill').value+'%  |  Tracking '+($('trk').checked?'on':'off'),8.5,90);y+=3;
  head('Summary');
  const cw=[22,16,24,20,22,16,26,14,22],hd=['Person','HR (BPM)','Mean +/- SD','Range','Reliability','Avg SNR','SDNN/RMSSD','Resp/min','Skin tone'];
  let x=L;d.setFillColor(232,232,232);d.rect(L,y-4,Wd,6.5,'F');d.setFont('helvetica','bold');d.setFontSize(7.5);d.setTextColor(20);
@@ -1261,6 +1263,12 @@ async function downloadReport(){
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));a.download='heart-rate-report.pdf';document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);msg('Report downloaded.')}catch(e){msg('Could not create the download.')}}
 $('rep').onclick=downloadReport;
+$('bpmAuto').onchange=e=>{
+ const automatic=e.target.checked;
+ $('lo').disabled=automatic;$('hi').disabled=automatic;
+ $('bpmNote').textContent=automatic?'Auto uses a broad 40–200 BPM search range. Turn off to set custom limits.':'Manual range enabled. Set Min BPM and Max BPM for your video.';
+ CHD=true;
+};
 $('illauto').onchange=e=>{$('ill').disabled=e.target.checked;if(!e.target.checked)$('illnote').textContent=''};
 v.onseeked=v.onloadeddata=()=>{if(v.videoWidth&&!ACC){try{ox.drawImage(v,0,0,W,H)}catch(e){}}};
 v.onseeking=()=>{if(ACC)return;resetData();lastT=-1;baseReset();COV=null};v.onplaying=baseReset;
