@@ -29,7 +29,7 @@ Open the web app and use the video file picker to select a local clip. The video
 
 Press **Play** to inspect the video and see rolling updates. The **Keep updating faces while playing** option controls whether face detection is refreshed during playback.
 
-For a full-clip pass, click **Analyze whole video (accurate)**. This can take longer on slower computers, but it is the recommended option when you want an estimate based on the complete clip.
+For a full-clip pass, click **Analyze Full Video**. This can take longer on slower computers, but it is the recommended option when you want an estimate based on the complete clip.
 
 The analysis window and BPM limits can be adjusted. Change these only when you have a reason to do so; unsuitable limits can exclude the subject's actual pulse frequency.
 
