@@ -83,6 +83,3 @@ Created by **Yamen Kareem Arda (Yamen Arada)**.
 
 Copyright © 2026 Yamen Kareem Arda, for original project-authored material only, subject to the scope and exclusions in [LICENSE](LICENSE).
 
----
-
-**Project:** [github.com/yamenalarda/Lambdapulse](https://github.com/yamenalarda/Lambdapulse)
